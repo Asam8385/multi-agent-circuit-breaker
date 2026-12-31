@@ -6,10 +6,12 @@ import time
 import random
 from collections import  Counter
 from dataclasses import dataclass
+from math import remainder
 from urllib import response
 
 
 import openai
+from websockets.sync.utils import Deadline
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +40,7 @@ class BreakerConfig:
     max_cooldown: float = 300.0
     attempts: int = 3
     backoff: float = 0.5
+    max_backoff: float = 5.0
     attempt_timeout: float = 20.0
     total_timeout: float = 45.0
     queue_timeout: float = 2.0
@@ -114,7 +117,7 @@ class CircuitBreaker:
             version = self._version
 
             try:
-                response = await self._call_with_retries(prompt , version)
+                response = await self._call_with_retries(prompt , version) # this allows the first probe request
 
             except TRANSIENT_ERRORS as error:
                 self._on_failure(version , error)
@@ -158,6 +161,57 @@ class CircuitBreaker:
         self.state = state
         self._version +=1
         self.metrics[f"to_{state}"] += 1
+
+
+    def _on_success(self , version):
+        self.metrics["success"] += 1
+
+        if version == self._version:
+            return
+        self._failures = 0
+
+        if self.state == "half_opened":
+            self._move("closed")
+
+
+
+    async def _call_with_retries(self , prompt , version):
+        cfg = self.config
+        deadline = time.monotonic() + cfg.total_timeout
+        attempts = 1 if self.state == "half_opened" else cfg.attempts
+
+        for attempt in range(
+                1,
+                attempts + 1,
+        ):
+            try:
+                remaining = deadline - time.monotonic()
+
+                async with asyncio.timeout(min(cfg.attempt_timeout , remaining)):
+                    return await self.model.ainvoke(prompt)
+
+
+            except TRANSIENT_ERRORS as error:
+                wait = min(cfg.backoff * 2 ** (attempt - 1), cfg.max_backoff)
+                wait = max(wait * random.uniform(0.5, 1.0), _retry_after(error))
+                if (attempt == attempts or _quota_exhausted(error)
+                        or wait > cfg.max_backoff
+                        or time.monotonic() + wait >= deadline):
+                    raise
+                self.metrics["retries"] += 1
+                await asyncio.sleep(wait)
+                if version != self._version:  # circuit opened meanwhile
+                    raise
+
+
+
+
+
+
+
+
+
+
 
 
 
