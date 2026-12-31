@@ -6,17 +6,17 @@ import time
 import random
 from collections import  Counter
 from dataclasses import dataclass
-
+from urllib import response
 
 import openai
 
 logger = logging.getLogger(__name__)
 
 TRANSIENT_ERRORS  = (
-    openai.APIConnectionError,
-    openai.InternalServerError,
-    openai.RateLimitError,
-    TimeoutError
+    openai.APIConnectionError, # includes APITimeoutError
+    openai.InternalServerError, # 5XX
+    openai.RateLimitError, # 429
+    TimeoutError # own attempted timeout
 )
 
 class CircuitOpenError(RuntimeError):
@@ -50,3 +50,18 @@ class BreakerConfig:
 
 
 
+def _retry_after(error : Exception) -> float:
+    """Seconds the server asked us to wait , or 0."""
+    response = getattr(error, "response", None)
+    if response is None:
+        return 0.0
+
+    try:
+        return max(0.0 , float(response.headers.get("retry-after", 0.0)))
+    except (AttributeError, ValueError):
+        return 0.0
+
+
+def _quota_exhausted(error : Exception) -> bool:
+
+    return getattr(error , "code" , None) == "insufficient_quota"
