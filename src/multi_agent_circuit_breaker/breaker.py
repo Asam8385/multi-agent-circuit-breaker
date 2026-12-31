@@ -93,6 +93,65 @@ class CircuitBreaker:
             return  await self.fallback(prompt)
 
 
+    async def _guarded_call(self , prompt):
+
+        self._check_available() # fail fast before queueing
+
+        try:
+            async with asyncio.timeout(self.config.queue_timeout):
+                await self._slots.acquire()
+        except TimeoutError:
+            self.metrics["timeout"] += 1
+            raise ModelBusyError("Model queue is full") from None
+
+
+        try:
+            self._check_available() # may have opened while we waited for the slot obtain
+
+            if self.state == "opened":
+                self.move("half_opened")
+            version = self._version
+
+            try:
+                response = await self._call_with_retries(prompt , version)
+
+            except TRANSIENT_ERRORS as error:
+                self.on_failure(version , error)
+                raise
+
+            except Exception as error:
+                self.metrics["client_errors"] += 1
+                logger.error("Non-transient error: %s", type(error).__name__)
+                raise
+
+            """# dont confuse with this if , 
+            this is part of try , except , else , 
+            finally and this is use for the call succeeds"""
+
+            else:
+                self._on_success(version)
+                return response
+
+            finally:
+
+                if version == self._version and self.state == "half_opened":
+                    self._move("open")
+
+        finally:
+
+            self._slots.release()
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
