@@ -63,5 +63,37 @@ def _retry_after(error : Exception) -> float:
 
 
 def _quota_exhausted(error : Exception) -> bool:
-
     return getattr(error , "code" , None) == "insufficient_quota"
+
+
+
+class CircuitBreaker:
+
+    def __init__(self , model , config : BreakerConfig = BreakerConfig(), fallback = None) -> None:
+
+        if model.max_retries !=0 or model.cache is not None:
+            raise ValueError("Model needs max_retries=0 and cache=False")
+        self.model , self.config , self.fallback = model , config , fallback
+        self.state = "closed"
+        self.metrics = Counter()
+        self._failures = 0
+        self._retry_after = 0.0
+        self._version = 0 # very-very important variable
+        self._slots = asyncio.Semaphore(config.max_concurrency)
+
+
+    async def ask(self , prompt):
+
+        try:
+            return await self._guarded_call(prompt)
+        except (CircuitOpenError , ModuleNotFoundError , *TRANSIENT_ERRORS):
+            if self.fallback is None:
+                raise
+            self.metrics["failure"] += 1
+            return  await self.fallback(prompt)
+
+
+
+
+
+
