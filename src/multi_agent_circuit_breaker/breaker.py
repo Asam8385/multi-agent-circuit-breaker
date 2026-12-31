@@ -8,6 +8,7 @@ from collections import  Counter
 from dataclasses import dataclass
 from urllib import response
 
+
 import openai
 
 logger = logging.getLogger(__name__)
@@ -109,14 +110,14 @@ class CircuitBreaker:
             self._check_available() # may have opened while we waited for the slot obtain
 
             if self.state == "opened":
-                self.move("half_opened")
+                self._move("half_opened")
             version = self._version
 
             try:
                 response = await self._call_with_retries(prompt , version)
 
             except TRANSIENT_ERRORS as error:
-                self.on_failure(version , error)
+                self._on_failure(version , error)
                 raise
 
             except Exception as error:
@@ -143,7 +144,7 @@ class CircuitBreaker:
 
 
     def _check_available(self):
-        remaining = self._retry_after + time.monotonic()
+        remaining = self._retry_after - time.monotonic()
 
         if self.state == "half_opened" or (self.state == "opened" and remaining > 0):
             self.metrics["rejected"] += 1
@@ -157,6 +158,10 @@ class CircuitBreaker:
         self.state = state
         self._version +=1
         self.metrics[f"to_{state}"] += 1
+
+
+
+
 
 
 
