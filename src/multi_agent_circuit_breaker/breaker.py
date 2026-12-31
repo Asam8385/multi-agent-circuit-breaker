@@ -95,7 +95,7 @@ class CircuitBreaker:
 
     async def _guarded_call(self , prompt):
 
-        self._check_available() # fail fast before queueing
+        self._check_available()
 
         try:
             async with asyncio.timeout(self.config.queue_timeout):
@@ -124,9 +124,9 @@ class CircuitBreaker:
                 logger.error("Non-transient error: %s", type(error).__name__)
                 raise
 
-            """# dont confuse with this if , 
-            this is part of try , except , else , 
-            finally and this is use for the call succeeds"""
+                """# dont confuse with this if , 
+                this is part of try , except , else , 
+                finally and this is use for the call succeeds"""
 
             else:
                 self._on_success(version)
@@ -138,8 +138,32 @@ class CircuitBreaker:
                     self._move("open")
 
         finally:
-
             self._slots.release()
+
+
+
+    def _check_available(self):
+        remaining = self._retry_after + time.monotonic()
+
+        if self.state == "half_opened" or (self.state == "opened" and remaining > 0):
+            self.metrics["rejected"] += 1
+            raise CircuitOpenError(None if self.state == "half_opened" else remaining)
+
+
+    def _move(self , state):
+
+        logger.warning("circuit %s -> %s" , self.state ,  state)
+
+        self.state = state
+        self._version +=1
+        self.metrics[f"to_{state}"] += 1
+
+
+
+
+
+
+
 
 
 
