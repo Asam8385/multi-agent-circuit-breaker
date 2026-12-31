@@ -1,28 +1,89 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="AirWorkflowSchedules"><![CDATA[{}]]></component>
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
   <component name="ChangeListManager">
     <list default="true" id="964ebc7a-535a-41ff-a2f7-593c1bcf5f90" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/multi-agent-circuit-breaker.iml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.python-version" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/pyproject.toml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/multi_agent_circuit_breaker/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/multi_agent_circuit_breaker/breaker.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pyproject.toml" beforeDir="false" afterPath="$PROJECT_DIR$/pyproject.toml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/uv.lock" beforeDir="false" afterPath="$PROJECT_DIR$/uv.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Python Script" />
+      </list>
+    </option>
+  </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.000000000001606" />
+      <entry key="S10" value="1.0000080137769944" />
+      <entry key="S30" value="1.2558570316303121" />
+      <entry key="S60" value="4.4809573264531295" />
+      <entry key="M2" value="14.328945571775881" />
+      <entry key="M5" value="33.14045347133144" />
+      <entry key="M10" value="45.45373553898735" />
+      <entry key="M15" value="50.78286106885255" />
+      <entry key="M30" value="56.914471153573636" />
+      <entry key="H1" value="60.32731983014956" />
+      <entry key="H2" value="62.12972778794676" />
+      <entry key="H4" value="63.056191194582645" />
+      <entry key="D1" value="63.8414775041819" />
+      <entry key="W1" value="63.9773238087839" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="1.411901239291343E-85" />
+      <entry key="S5" value="1.726350709328513E-34" />
+      <entry key="S10" value="1.855679744729368E-17" />
+      <entry key="S30" value="4.201385990194258E-6" />
+      <entry key="S60" value="0.0028986463171950002" />
+      <entry key="M2" value="0.07613925023126017" />
+      <entry key="M5" value="0.5410787424062269" />
+      <entry key="M10" value="1.04026760225464" />
+      <entry key="M15" value="1.2935205865952775" />
+      <entry key="M30" value="1.6084281023886882" />
+      <entry key="H1" value="1.793559627856442" />
+      <entry key="H2" value="1.893969175378945" />
+      <entry key="H4" value="1.9462626610745932" />
+      <entry key="D1" value="1.9909418308932447" />
+      <entry key="W1" value="1.998703457024649" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.006707542472169949" />
+      <entry key="MS500" value="0.36754683409726024" />
+      <entry key="S2" value="0.778624691061662" />
+      <entry key="S5" value="0.9047555765950878" />
+      <entry key="S10" value="0.9511944144243202" />
+      <entry key="S30" value="1.2392705919727185" />
+      <entry key="S60" value="4.475160193804446" />
+      <entry key="M2" value="14.399457661342822" />
+      <entry key="M5" value="33.67686730319965" />
+      <entry key="M10" value="46.490446714887085" />
+      <entry key="M15" value="52.073602089667894" />
+      <entry key="M30" value="58.52125683480141" />
+      <entry key="H1" value="62.119984254187095" />
+      <entry key="H2" value="64.02322932924407" />
+      <entry key="H4" value="65.00221482642466" />
+      <entry key="D1" value="65.83237875501828" />
+      <entry key="W1" value="65.97602145025175" />
+    </decayedShown>
   </component>
   <component name="ProjectColorInfo"><![CDATA[{
   "associatedIndex": 6,
@@ -71,6 +132,26 @@
     <option name="version" value="3" />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
+    <option name="RECENT_FILTERS">
+      <map>
+        <entry key="Branch">
+          <value>
+            <list>
+              <RecentGroup>
+                <option name="FILTER_VALUES">
+                  <option value="master" />
+                </option>
+              </RecentGroup>
+              <RecentGroup>
+                <option name="FILTER_VALUES">
+                  <option value="origin/master" />
+                </option>
+              </RecentGroup>
+            </list>
+          </value>
+        </entry>
+      </map>
+    </option>
     <option name="TAB_STATES">
       <map>
         <entry key="MAIN">
@@ -81,7 +162,7 @@
                   <entry key="branch">
                     <value>
                       <list>
-                        <option value="master" />
+                        <option value="HEAD" />
                       </list>
                     </value>
                   </entry>
