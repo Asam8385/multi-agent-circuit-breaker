@@ -1,17 +1,12 @@
 import asyncio
 import logging
-import os
-import math
 import time
 import random
 from collections import  Counter
 from dataclasses import dataclass
-from math import remainder
-from urllib import response
 
 
 import openai
-from websockets.sync.utils import Deadline
 
 logger = logging.getLogger(__name__)
 
@@ -128,9 +123,9 @@ class CircuitBreaker:
                 logger.error("Non-transient error: %s", type(error).__name__)
                 raise
 
-                """# dont confuse with this if , 
-                this is part of try , except , else , 
-                finally and this is use for the call succeeds"""
+                # don't confuse with this if ,
+                # this is part of try , except , else ,
+                # finally and this is use for the call succeeds
 
             else:
                 self._on_success(version)
@@ -202,6 +197,52 @@ class CircuitBreaker:
                 await asyncio.sleep(wait)
                 if version != self._version:  # circuit opened meanwhile
                     raise
+        return None
+
+    def _on_failure(self , version , error):
+        self.metrics["failures"] += 1
+
+        if _quota_exhausted(error):
+            logger.critical("Api quota exhausted")
+
+        if version != self._version:
+            return
+
+        if self.state == "half_opened" or self._failures >= self.config.failure_threshold:
+            cooldown = max(self.config.cooldown , min(_retry_after(error) , self.config.max_cooldown))
+
+            self._retry_after = time.monotonic() + cooldown
+            self._failures = 0
+            self._move("opened")
+
+
+
+async def main():
+
+    from langchain_openai import ChatOpenAI
+
+    model = ChatOpenAI(
+        model="",
+        temperature=1.0,
+        max_retries=0,
+        cache=False,
+        max_tokens=300,
+    )
+
+    interact = CircuitBreaker(model) #fallback doesn't added yet
+
+    try:
+        response = await interact.ask("Explain circuit breakers in three sentences.")
+        print(response.content)
+
+    except Exception as error:
+        print(f"Request failed: {type(error).__name__}")
+
+    print(interact.state , dict(interact.metrics))
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
 
 
 
